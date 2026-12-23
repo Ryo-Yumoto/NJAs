@@ -69,6 +69,8 @@
     set("#toc-members", "ariaLabel", "メンバー", "Members");
     set("#index-link", "textContent", "索引（全期間の一覧）", "Index (all dates)");
     set(".toc-foot .dim", "textContent", "未来を含みます", "Includes later events");
+    set("#about-link", "textContent", "このサイトについて", "About this site");
+    set("#about-link-cover", "textContent", "このサイトについて ABOUT", "ABOUT THIS SITE");
     html(".index-title", '索引 <span class="mono dim">INDEX · ALL DATES</span>', 'Index <span class="mono dim">ALL DATES</span>');
     set("#index-q", "placeholder", "検索（全期間）", "Search all dates");
     set(".lb-close", "ariaLabel", "閉じる", "Close");
@@ -82,7 +84,7 @@
     seg.addEventListener("click", e => {
       const b = e.target.closest("button[data-lang]"); if (!b || b.dataset.lang === state.lang) return;
       state.lang = b.dataset.lang; store.set("njas-lang", state.lang); paint(); applyStatic();
-      buildCatChips(); buildMemberChips(); if (state.mode === "page") renderPage(); if (!$("#toc").hidden) renderToc();
+      buildCatChips(); buildMemberChips(); if (state.mode === "page") renderPage(); if (state.mode === "about") showAbout(); if (!$("#toc").hidden) renderToc();
     });
   }
   function initTextSize() {
@@ -112,6 +114,7 @@
     try { const r = await fetch("media/auto/index.json", { cache: "no-store" }); if (r.ok) state.images = await r.json(); } catch (_) {}
     try { const r = await fetch("media/x/posts.json", { cache: "no-store" }); if (r.ok) state.xposts = await r.json(); } catch (_) {}
     try { const r = await fetch("data/id-aliases.json", { cache: "no-store" }); if (r.ok) state.aliases = await r.json(); } catch (_) {}
+    try { const r = await fetch("data/site.json", { cache: "no-store" }); if (r.ok) state.site = await r.json(); } catch (_) {}
     if (window.NJAS_SPRITES) { try { const r = await fetch(window.NJAS_SPRITES, { cache: "no-store" }); if (r.ok) state.sprites = await r.json(); } catch (_) {} }
     buildPages();
   }
@@ -202,6 +205,7 @@
     const h = decodeURIComponent(location.hash.replace(/^#/, ""));
     if (!h) return showCover();
     if (h === "index") return showIndex();
+    if (h === "about") return showAbout();
     if (/^\d{4}(-\d{2}){0,2}$/.test(h)) { const i = state.pages.findIndex(p => p.kind === "day" && p.key === h); return i >= 0 ? go(i, false) : go(nearestDateIdx(h), false); }
     // record ids are permanent anchors: an id renamed after a date correction resolves through data/id-aliases.json
     if (!goKey(h)) { const id = (state.aliases && state.aliases[h]) || h; const it = state.items.find(i => i.id === id); if (it) go(state.pages.findIndex(p => p.kind === "day" && p.date === it.date), false); else showCover(); }
@@ -634,6 +638,36 @@
   function jumpToDate(v) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
     go(nearestDateIdx(v));
+  }
+
+  /* ---------- about (what this site is, image credits, removal requests) ---------- */
+  function showAbout() {
+    state.mode = "about"; if (location.hash !== "#about") history.pushState(null, "", "#about");
+    $("#cover").hidden = true; $("#index").hidden = true; $("#page").hidden = false; $("#pager").hidden = true; closeToc();
+    document.body.classList.add("reading"); $("#bar-pos").textContent = "ABOUT";
+    const form = (state.site || {}).contact_form_url;
+    const sec = (ja, en, ...ps) => el("section", { class: "about-sec" }, el("h3", {}, tx(ja, en)), ...ps.filter(Boolean));
+    const p = (ja, en) => el("p", {}, tx(ja, en));
+    const a = el("article", { class: "about" },
+      el("p", { class: "about-kicker mono" }, "ABOUT"),
+      el("h2", { class: "about-title" }, tx("このサイトについて", "About this site")),
+      sec("非公式のファンアーカイブです", "An unofficial fan archive",
+        p("NJAs（NewJeans Archives）は、NewJeansの公式の活動を日付順に記録した、個人による非公式のアーカイブです。ADOR、HYBE、NewJeansおよび各メンバーとは関係がありません。営利を目的とせず、広告も掲載していません。",
+          "NJAs (NewJeans Archives) is a personal, unofficial archive that records NewJeans' official activities in date order. It is not affiliated with ADOR, HYBE, NewJeans or the members. It is non-commercial and carries no advertising.")),
+      sec("記録の確かめ方", "How records are checked",
+        p("各記録は、公式の発表、主催者・放送局・ブランド・出版社のページ、当日の報道で確かめています。確かめきれていない記録には「UNVERIFIED」と表示しています。日付は韓国時間（KST）が基準です。",
+          "Each record is checked against official announcements, the pages of organisers, broadcasters, brands and publishers, and same-day press. Records not yet confirmed are marked UNVERIFIED. Dates follow Korea Standard Time.")),
+      sec("画像・映像と引用について", "Images, video and quotation",
+        p("掲載している画像・映像の権利は、それぞれの権利者にあります。画像は、その記録が扱う対象（表紙、商品、公式の投稿、映像など）を示すために、出所を明らかにして引用しています。画像の下の「画像：」に取得元を表示し、元のページへリンクしています。YouTube、X、Instagram、TikTokは、各サービスの公式の埋め込みを使っています。",
+          "Rights in the images and video shown here belong to their respective owners. Images are quoted, with their source stated, to show what a record is about (a cover, a product, an official post, a video). The line under each image names where it came from and links to that page. YouTube, X, Instagram and TikTok content is shown through each service's official embed.")),
+      sec("削除・修正の依頼", "Removal and correction requests",
+        p("権利者・関係者の方からの削除や修正の依頼には、速やかに対応します。内容の誤りのご指摘も歓迎します。",
+          "Requests from rights holders and the people concerned to remove or correct something are handled promptly. Reports of factual errors are welcome too."),
+        form ? el("p", {}, el("a", { class: "btn", href: form, target: "_blank", rel: "noopener" }, tx("依頼フォームを開く", "Open the request form")))
+             : el("p", { class: "dim" }, tx("依頼フォームは準備中です。", "The request form is being prepared."))));
+    const back = el("a", { href: "#" }, tx("← 表紙へ戻る", "← Back to the cover")); back.addEventListener("click", e => { e.preventDefault(); showCover(); });
+    a.appendChild(el("p", { class: "about-back mono" }, back));
+    const page = $("#page"); page.innerHTML = ""; page.appendChild(a); window.scrollTo({ top: 0 });
   }
 
   /* ---------- index (utility: everything, spoilers included) ---------- */

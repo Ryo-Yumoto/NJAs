@@ -118,6 +118,18 @@ body:not(.reading) .bar-brand { opacity: 0; pointer-events: none; }
 .lede-lead { display: block; color: var(--ink); margin-bottom: 2px; }
 .lede-en { display: block; font-family: var(--f-display); font-style: italic; font-size: 17px; color: var(--ink-3); margin-top: 8px; letter-spacing: 0; }
 .cover-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cover-foot { margin: 22px 0 0; font-size: 10.5px; letter-spacing: .08em; }
+.cover-foot a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+.cover-foot a:hover { color: var(--ink); }
+.about { max-width: 680px; padding: 24px 0 40px; font-family: var(--f-jp); }
+.about-kicker { color: var(--ink-3); font-size: 11px; letter-spacing: .1em; margin: 0 0 6px; }
+.about-title { font-size: clamp(26px, 4vw, 36px); margin: 0 0 22px; letter-spacing: -.01em; }
+.about-sec { border-top: 1px solid var(--rule); padding: 18px 0 6px; }
+.about-sec h3 { font-size: 16px; margin: 0 0 8px; }
+.about-sec p { font-size: calc(14.5px * var(--txt)); line-height: 1.9; color: var(--ink-2); margin: 0 0 12px; }
+.about-sec .btn { display: inline-block; text-decoration: none; }
+.about-back { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 11px; }
+.about-back a { color: var(--ink-2); }
 .btn { display: inline-flex; align-items: baseline; gap: 10px; border: 1px solid var(--ink); background: none; color: var(--ink); border-radius: 999px; padding: 12px 20px; font-family: var(--f-jp); font-weight: 700; font-size: 15px; cursor: pointer; transition: background .15s, color .15s; }
 .btn .mono { font-size: 10.5px; opacity: .7; }
 .btn:hover { background: var(--paper-2); }
